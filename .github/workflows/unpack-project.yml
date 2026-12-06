@@ -1,60 +1,64 @@
 
-name: Unpack THE DARK MAZE Project
+name: THE DARK MAZE - Auto Extract
 
 on:
-  workflow_dispatch:
   push:
     paths:
       - "THE-DARK-MAZE-Episode-1-Starter.zip"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  unpack:
+  extract:
+    name: Extract Game Project
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Extract project files
+      - name: Setup Extraction
+        shell: bash
         run: |
-          ZIP_FILE="THE-DARK-MAZE-Episode-1-Starter.zip"
+          set -e
+          ZIP="THE-DARK-MAZE-Episode-1-Starter.zip"
 
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: ZIP file not found in repository root."
+          if [ ! -f "$ZIP" ]; then
+            echo "ZIP file not found!"
             exit 1
           fi
 
-          mkdir -p unpacked
-          unzip -o -q "$ZIP_FILE" -d unpacked
+          mkdir -p extracted
+          unzip -o "$ZIP" -d extracted
 
-          if [ ! -d "unpacked/THE-DARK-MAZE" ]; then
-            echo "ERROR: Expected project folder not found inside ZIP."
-            find unpacked -maxdepth 3 -type f
+          if [ ! -d "extracted/THE-DARK-MAZE" ]; then
+            echo "Project folder missing!"
             exit 1
           fi
 
-          cp -a unpacked/THE-DARK-MAZE/. .
+          cp -a extracted/THE-DARK-MAZE/. .
+          rm -rf extracted
+          rm -f "$ZIP"
 
-          rm -rf unpacked
-          rm -f "$ZIP_FILE"
-
-      - name: Commit and push extracted files
+      - name: Save Extracted Files
+        shell: bash
         run: |
+          set -e
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
 
           if git diff --cached --quiet; then
-            echo "No changes to commit."
+            echo "No changes found."
             exit 0
           fi
 
-          git commit -m "Extract THE DARK MAZE project files"
-          git push origin HEAD
+          git commit -m "Install THE DARK MAZE game files"
+          git push origin HEAD:${GITHUB_REF_NAME}
           
