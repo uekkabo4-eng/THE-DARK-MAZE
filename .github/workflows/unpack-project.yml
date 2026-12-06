@@ -1,0 +1,50 @@
+
+name: Unpack THE DARK MAZE Project
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "THE-DARK-MAZE-Episode-1-Starter.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project files
+        run: |
+          if [ ! -f "THE-DARK-MAZE-Episode-1-Starter.zip" ]; then
+            echo "ZIP file not found in repository root."
+            exit 1
+          fi
+
+          mkdir -p unpacked
+          unzip -q THE-DARK-MAZE-Episode-1-Starter.zip -d unpacked
+
+          cp -a unpacked/THE-DARK-MAZE/. .
+
+          rm -rf unpacked
+          rm THE-DARK-MAZE-Episode-1-Starter.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Extract THE DARK MAZE project files"
+          git push
+          
