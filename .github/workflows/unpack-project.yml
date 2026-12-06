@@ -17,23 +17,33 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Extract project files
         run: |
-          if [ ! -f "THE-DARK-MAZE-Episode-1-Starter.zip" ]; then
-            echo "ZIP file not found in repository root."
+          ZIP_FILE="THE-DARK-MAZE-Episode-1-Starter.zip"
+
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "ERROR: ZIP file not found in repository root."
             exit 1
           fi
 
           mkdir -p unpacked
-          unzip -q THE-DARK-MAZE-Episode-1-Starter.zip -d unpacked
+          unzip -o -q "$ZIP_FILE" -d unpacked
+
+          if [ ! -d "unpacked/THE-DARK-MAZE" ]; then
+            echo "ERROR: Expected project folder not found inside ZIP."
+            find unpacked -maxdepth 3 -type f
+            exit 1
+          fi
 
           cp -a unpacked/THE-DARK-MAZE/. .
 
           rm -rf unpacked
-          rm THE-DARK-MAZE-Episode-1-Starter.zip
+          rm -f "$ZIP_FILE"
 
-      - name: Commit extracted files
+      - name: Commit and push extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -46,5 +56,5 @@ jobs:
           fi
 
           git commit -m "Extract THE DARK MAZE project files"
-          git push
+          git push origin HEAD
           
