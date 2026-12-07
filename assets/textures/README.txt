@@ -1,1 +1,0 @@
-Placeholder for optimized low-resolution textures. Keep texture sizes small (e.g. 512x512) for low-memory phones.\n

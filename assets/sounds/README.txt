@@ -1,1 +1,0 @@
-Placeholder for compressed ambient loops and sound effects. Prefer OGG Vorbis and short samples.\n
