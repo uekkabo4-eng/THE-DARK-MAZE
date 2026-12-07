@@ -56,8 +56,8 @@ func _input(event: InputEvent) -> void:
 
     elif event is InputEventScreenDrag:
         if event.index == joystick_touch:
-            var delta := event.position - joystick_origin
-            move_input = (delta / 75.0).limit_length(1.0)
+            var drag_delta: Vector2 = event.position - joystick_origin
+            move_input = (drag_delta / 75.0).limit_length(1.0)
 
         elif event.index == look_touch:
             _look(event.relative * touch_sensitivity)
