@@ -73,17 +73,31 @@ jobs:
       - name: Run Godot Project
         run: godot --headless --path . --quit-after 10
 
-      - name: Build Android APK
+      - name: Build Android APK with Detailed Logs
+        shell: bash
         run: |
+          set -o pipefail
           godot --headless --path . \
             --export-debug "Android" \
-            build/THE-DARK-MAZE.apk
+            --verbose \
+            build/THE-DARK-MAZE.apk \
+            2>&1 | tee build/godot-export.log
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: THE-DARK-MAZE-APK
           path: build/THE-DARK-MAZE.apk
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Godot Export Diagnostic Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GODOT-EXPORT-DIAGNOSTIC
+          path: build/godot-export.log
+          if-no-files-found: ignore
           retention-days: 14
           
